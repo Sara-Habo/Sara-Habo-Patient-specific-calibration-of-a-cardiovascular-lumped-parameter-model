@@ -1,0 +1,6 @@
+# Python 3.13
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+jax
+pytest

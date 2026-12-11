@@ -1,0 +1,23 @@
+# copyrighted papers and the course statement: each user supplies their own (CLAUDE.md, "Never")
+references/papers/*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# LaTeX build output, if the report is compiled locally
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Word lock files and OS clutter
+~$*
+.DS_Store
+Thumbs.db
