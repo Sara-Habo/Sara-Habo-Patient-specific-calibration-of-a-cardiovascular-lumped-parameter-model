@@ -147,20 +147,14 @@ where $N_d$ is the number of indices $d_j$ and $y_j(x)$ the model's value of ind
 
 \textit{Standard form:}
 \begin{equation}
-\begin{aligned}
-\min_{x \in \mathbb R^n}\ & f(x) \quad \text{s.t.}\quad x^{lb} \le x \le x^{ub},\\
-& g_{1,2}(x) = \pm\bigl(\bar P_{ao}(x) - \bar P_{\mathrm{meas}}\bigr) - \delta \le 0,
-\end{aligned}
+\min_{x \in \mathbb R^n} f(x) \quad \text{s.t.}\quad x^{lb} \le x \le x^{ub},
 \label{eq:standard}
 \end{equation}
 where $x_k^{lb,ub} = \ln(\theta_k^{lb,ub}/\theta_k^{\mathrm{ref}})$ come from the physiological
-ranges of Table~\ref{tab:bounds}; $\bar P_{ao}(x) = T_{HB}^{-1}\int P_{ao}\,dt$ (last beat) and
-$\bar P_{\mathrm{meas}}$ are the model and measured mean pressures and $\delta = \SI{2}{mmHg}$ the
-tolerance. The constraint $g$ is optional. In Stage~A,
-$\bar P_{ao} = (R + Z_c)\,\bar Q$ with mean flow $\bar Q = \mathrm{SV}/T_{HB}$, nonlinear in $x$.
-Its multiplier $\mu$ (\si{mmHg^{-1}}) is the decrease of $f$ per \si{mmHg} of relaxed tolerance.
-\textit{Classification:} small ($n = 3$--$6$), smooth, nonconvex nonlinear least squares with $2n$
-bounds and up to two nonlinear inequalities.
+ranges of Table~\ref{tab:bounds}. \textit{Classification:} small ($n = 3$--$6$), smooth, nonconvex
+nonlinear least squares with $2n$ bound constraints and no other constraints. Since synthetic
+patients lie inside the box, the optimum is expected to be interior, so the problem is
+effectively unconstrained in $x$.
 
 \begin{table}[!t]
 \centering
@@ -197,16 +191,16 @@ complex step $\operatorname{Im} f(x + \mathrm{i}he_k)/h$, where $e_k$ is the $k$
 and $h$ the step size.
 
 \subsection{Planned Algorithms}
-Own code~\cite[Chs.~4--5]{martins2022}, on~\eqref{eq:obj} without bounds: steepest descent,
+Own code~\cite[Ch.~4]{martins2022}, on~\eqref{eq:obj} without bounds: steepest descent,
 Polak--Ribi\`ere CG and BFGS (strong-Wolfe line search), Gauss--Newton/Levenberg--Marquardt (trust
-region). SciPy~\cite{virtanen2020}: L-BFGS-B, BFGS, \texttt{least\_squares} TRF (bounds), and
-\texttt{trust-constr} and SLSQP for $g$.
+region). SciPy~\cite{virtanen2020}: BFGS, and L-BFGS-B and \texttt{least\_squares} TRF with the
+bounds.
 
 \section{Planned Evaluation}
 \textit{Comparison:} iterations, function and gradient evaluations, time and parameter error from
 identical starts; success if $\mathrm{rRMSE} = \sqrt{\mathrm{rMSE}} <
-0.1$~\cite[Eq.~25]{tonini2025}. \textit{Optimality:} gradient norm or KKT residuals, active set,
-multipliers with units, reduced-Hessian eigenvalues. \textit{Identifiability:} a small eigenvalue
+0.1$~\cite[Eq.~25]{tonini2025}. \textit{Optimality:} gradient norm (projected gradient and bound
+multipliers if a bound is active), Hessian eigenvalues. \textit{Identifiability:} a small eigenvalue
 $\nu_k$ of $J^{\top}J$ marks a flat direction (eigenvector $v_k$); effect of log-scaling.
 \textit{Robustness:} 20 starts, scaling and tolerance studies, histories, more noise, fewer data.
 \textit{Interpretation:} plausibility, sensitivity to a fixed parameter (e.g.\ HR), limitations.
