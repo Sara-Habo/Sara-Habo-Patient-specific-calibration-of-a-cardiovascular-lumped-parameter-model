@@ -26,3 +26,6 @@ Thumbs.db
 report/**/build/
 *.bbl
 *.blg
+
+# editor settings
+.vscode/
