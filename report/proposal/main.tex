@@ -42,7 +42,7 @@ suffers from non-identifiability. We use the course's scaled-down model (Topic~3
 \section{Materials and Methods}
 
 \subsection{Model}
-\textit{Stage A: three-element Windkessel}~\cite{westerhof2009}:
+\textit{Stage A: three-element Windkessel}, the circuit of~\cite[Fig.~5]{westerhof2009}:
 \begin{equation}
 C\,\dot P_c = Q(t) - \frac{P_c}{R}, \qquad P_{ao}(t) = P_c(t) + Z_c\,Q(t),
 \label{eq:wk3}
@@ -130,7 +130,8 @@ i.e.\ $\theta_k = \theta_k^{\mathrm{ref}}e^{x_k}$, $k = 1,\dots,n$ ($n = 3$ in S
 Stage~B), with reference values $\theta_k^{\mathrm{ref}}$ in Table~\ref{tab:bounds}. The log map
 keeps parameters positive, makes relative changes uniform and brings every $x_k$ to order one.
 
-\textit{Objective.} Weighted nonlinear least squares on the waveform,
+\textit{Objective.} Weighted nonlinear least squares on the waveform, as in the
+parameter-estimation method of~\cite{westerhof2009},
 \begin{equation}
 f(x) = \frac12\sum_{i=1}^{N} r_i(x)^2 + \frac{\lambda}{2}\lVert x - x_0\rVert^2,
 \label{eq:obj}
