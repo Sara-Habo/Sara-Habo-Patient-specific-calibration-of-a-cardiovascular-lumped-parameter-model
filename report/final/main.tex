@@ -1,7 +1,7 @@
 % Final report (8-12 pages), due 30/01/2027. Project statement, Section 6: short-paper structure,
 % all seven required elements R1-R7, and the repository link. The statement's "problem
 % formulation" sits in Materials and Methods, and its "results" and "discussion" share one section.
-% Build: latexmk -pdf -outdir=build main.tex
+% Build: latexmk   (settings in latexmkrc)
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -60,7 +60,8 @@ lumped-parameter model, parameter calibration, nonlinear least squares, quasi-Ne
 The code, README, environment file and fixed seeds are available at
 \url{https://github.com/Sara-Habo/Sara-Habo-Patient-specific-calibration-of-a-cardiovascular-lumped-parameter-model}.
 
+\nocite{martins2022,tonini2025}  % cited throughout; keeps the reference list non-empty
 \bibliographystyle{IEEEtran}
-\bibliography{../refs}
+\bibliography{refs}
 
 \end{document}

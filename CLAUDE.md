@@ -17,7 +17,7 @@ GitHub: Sara-Habo/Sara-Habo-Patient-specific-calibration-of-a-cardiovascular-lum
 ├── results/          figures (PDF/PNG) and tables (CSV) the report uses
 ├── docs/             Topic3_Project_Plan.docx: the step-by-step plan (steps 1-37)
 ├── references/       README.md lists the papers; papers/ holds the PDFs, never committed
-└── report/           LaTeX, IEEE conference format: progress/, final/, refs.bib (plain folder)
+└── report/           LaTeX, IEEE conference format: proposal/, progress/, final/, refs.bib (plain folder)
 ```
 
 `report/` is a plain folder in this repository; **the copy here is the master copy** of the
@@ -28,9 +28,10 @@ edits on Overleaf, they download the project and drop the changed `.tex` files b
 show them the diff before committing, and never overwrite their Overleaf edits silently.
 
 Both reports use **IEEE conference format** (`\documentclass[conference]{IEEEtran}`, IEEEtran
-bibliography style, one shared `report/refs.bib`). Build inside `report/progress/` or
-`report/final/` with `latexmk -pdf -outdir=build main.tex`; it must end with no errors or
-undefined references. Lengths: progress report 2-3 pages, final report 8-12 pages (statement,
+bibliography style, one shared `report/refs.bib`). Build inside `report/proposal/`,
+`report/progress/` or `report/final/` with plain `latexmk` (each folder's `latexmkrc` writes to
+`build/` and points BibTeX at `report/refs.bib`); it must end with no errors or undefined
+references. For an Overleaf upload, put a copy of `refs.bib` next to `main.tex`. Lengths: proposal 1-2 pages, progress report 2-3 pages, final report 8-12 pages (statement,
 Section 6); count them in the IEEE two-column layout and cut words, not margins or font size.
 Sections, in this order, for both reports: Abstract, Introduction, Materials and Methods, Results
 and Discussion, Conclusion, References. Author line: Sara Mohamed Habo, Systems and Biomedical

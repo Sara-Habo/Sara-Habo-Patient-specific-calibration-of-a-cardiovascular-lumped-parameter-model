@@ -1,0 +1,9 @@
+# latexmk settings for this report: build into build/, PDF output.
+# BibTeX runs inside build/, so it is given the absolute path of report/ to find the shared refs.bib.
+use Cwd 'abs_path';
+my $report_dir = abs_path('..');
+$report_dir =~ s{^/([a-zA-Z])/}{$1:/};                     # Git Bash path /e/... -> E:/...
+my $sep = ($^O =~ /MSWin32|msys|cygwin/) ? ';' : ':';
+$ENV{BIBINPUTS} = $report_dir . $sep . ($ENV{BIBINPUTS} // '');
+$out_dir = 'build';
+$pdf_mode = 1;

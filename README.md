@@ -51,10 +51,13 @@ closed-loop circulation. **AI agents: read [`CLAUDE.md`](CLAUDE.md) first.**
 The report lives in `report/` and is versioned with the code; this copy is the master copy.
 Figures come straight from `results/` (`\graphicspath{{../../results/}}`).
 
-To compile or edit on Overleaf: zip `report/` together with the figures it uses, then on
-Overleaf *New Project → Upload Project*. If you edit there, download the project (*Menu →
-Download → Source*) and copy the changed `.tex` files back into `report/` before the next commit,
-so the two copies do not drift apart.
+To compile or edit on Overleaf, run `python report/make_overleaf_zip.py`. It writes
+`report/build/overleaf.zip` with the three reports, a copy of `refs.bib` next to each `main.tex`
+(Overleaf ignores the local `latexmkrc` that points BibTeX at the shared file) and the figures in
+`results/`. On Overleaf: *New Project → Upload Project*, then *Menu → Main document* →
+`report/<name>/main.tex`. If you edit there, download the project (*Menu → Download → Source*) and
+copy the changed `.tex` files back into `report/` before the next commit, so the two copies do not
+drift apart; reference edits go into the master `report/refs.bib`.
 
 ## Working
 
