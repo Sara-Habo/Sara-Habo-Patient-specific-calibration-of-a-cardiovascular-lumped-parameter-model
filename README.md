@@ -49,7 +49,7 @@ closed-loop circulation. **AI agents: read [`CLAUDE.md`](CLAUDE.md) first.**
 ## The report and Overleaf
 
 The report lives in `report/` and is versioned with the code; this copy is the master copy.
-Figures come straight from `results/` (`\graphicspath{{../results/}}`).
+Figures come straight from `results/` (`\graphicspath{{../../results/}}`).
 
 To compile or edit on Overleaf: zip `report/` together with the figures it uses, then on
 Overleaf *New Project → Upload Project*. If you edit there, download the project (*Menu →

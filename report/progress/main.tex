@@ -1,0 +1,52 @@
+% Progress report (2-3 pages), due 16/12/2026. Project statement, Section 6:
+% working model with verified gradients; first solver runs; identified difficulties and plan.
+% Build: latexmk -pdf -outdir=build main.tex
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../results/}}
+
+\begin{document}
+
+\title{Patient-Specific Calibration of a Cardiovascular\\Lumped-Parameter Model: Progress Report}
+
+\author{\IEEEauthorblockN{Sara Mohamed Habo}
+\IEEEauthorblockA{Systems and Biomedical Engineering Department, Cairo University\\
+sara.habo@eng.cu.edu.eg}}
+
+\maketitle
+
+\begin{abstract}
+% One paragraph: the problem, the model so far, what has been verified, what comes next.
+\end{abstract}
+
+\section{Introduction}
+% The calibration problem and the paper followed (Tonini et al.); scope of this report.
+
+\section{Materials and Methods}
+\subsection{Model and Synthetic Patient}
+% Three-element Windkessel driven by an aortic flow waveform; synthetic patient (plan steps 4-5).
+\subsection{Problem Formulation}
+% Draft standard form: x = log(theta), bounds, objective, optional constraint (steps 6-8).
+\subsection{Gradient Computation}
+% Two independent gradients: AD or sensitivities versus finite differences and complex step (step 9).
+
+\section{Results and Discussion}
+\subsection{Gradient Verification}
+% Error versus finite-difference step; complex-step agreement (step 10).
+\subsection{First Solver Runs}
+% First L-BFGS-B (and own BFGS) runs on the synthetic patient (step 11).
+\subsection{Difficulties Identified}
+% Conditioning, slow steepest descent, identifiability, integrator accuracy, ...
+
+\section{Conclusion}
+% Status, and the plan with dates up to presentation 2 (21/01/2027).
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+
+\end{document}

@@ -1,0 +1,66 @@
+% Final report (8-12 pages), due 30/01/2027. Project statement, Section 6: short-paper structure,
+% all seven required elements R1-R7, and the repository link. The statement's "problem
+% formulation" sits in Materials and Methods, and its "results" and "discussion" share one section.
+% Build: latexmk -pdf -outdir=build main.tex
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../results/}}
+
+\begin{document}
+
+\title{Patient-Specific Calibration of a Cardiovascular\\Lumped-Parameter Model with Gradient-Based Optimization}
+
+\author{\IEEEauthorblockN{Sara Mohamed Habo}
+\IEEEauthorblockA{Systems and Biomedical Engineering Department, Cairo University\\
+sara.habo@eng.cu.edu.eg}}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+lumped-parameter model, parameter calibration, nonlinear least squares, quasi-Newton methods, identifiability
+\end{IEEEkeywords}
+
+\section{Introduction}
+% Clinical motivation; calibration in the literature (Tonini et al., Thiel et al.); contributions.
+
+\section{Materials and Methods}
+\subsection{Cardiovascular Model and Synthetic Patients}
+% Three-element Windkessel, then the two-chamber or closed-loop model; synthetic data and noise.
+\subsection{Problem Formulation}
+% R1: standard form, classification, modeling choices, scaling.
+\subsection{Derivatives}
+% R2: two independent gradients and their check errors.
+\subsection{Optimization Algorithms}
+% R3: own BFGS with strong-Wolfe line search, steepest descent, trust region; SciPy solvers.
+\subsection{Experiments}
+% R4-R5 protocol: optimality checks, multistart, scaling and tolerance studies, noise and data sparsity.
+
+\section{Results and Discussion}
+\subsection{Algorithm Comparison}
+% R3: iterations, function evaluations, time, parameter error.
+\subsection{Verification of Optimality}
+% R4: gradient norm / KKT residuals, active set, multipliers with units, reduced-Hessian eigenvalues.
+\subsection{Identifiability and Conditioning}
+% Topic 3: Hessian / J^T J eigenvalues, flat directions, effect of log-scaling.
+\subsection{Robustness}
+% R5: multistart, scaling, tolerances, convergence histories; more noise and fewer measurements.
+\subsection{Biomedical Interpretation and Limitations}
+% R6: physiological plausibility, sensitivity of the optimum to a model parameter, limitations.
+
+\section{Conclusion}
+% Close with the code availability (R7):
+The code, README, environment file and fixed seeds are available at
+\url{https://github.com/Sara-Habo/Sara-Habo-Patient-specific-calibration-of-a-cardiovascular-lumped-parameter-model}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+
+\end{document}

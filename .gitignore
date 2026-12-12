@@ -21,3 +21,8 @@ venv/
 ~$*
 .DS_Store
 Thumbs.db
+
+# report build output (latexmk -outdir=build)
+report/**/build/
+*.bbl
+*.blg
