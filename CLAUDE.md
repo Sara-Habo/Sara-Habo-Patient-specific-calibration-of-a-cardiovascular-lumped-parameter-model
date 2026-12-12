@@ -9,7 +9,7 @@ Code, Codex, Cursor) follows the same rules.
 ## How the repository is built
 
 ```
-GitHub: <user>/<repo>  <- this repository
+GitHub: Sara-Habo/Sara-Habo-Patient-specific-calibration-of-a-cardiovascular-lumped-parameter-model
 ├── CLAUDE.md  README.md  sync.sh  requirements.txt
 ├── src/              model, losses, gradients, own optimizers (importable package)
 ├── tests/            pytest: gradient checks, recovery of the true parameters on clean data
@@ -17,19 +17,21 @@ GitHub: <user>/<repo>  <- this repository
 ├── results/          figures (PDF/PNG) and tables (CSV) the report uses
 ├── docs/             Topic3_Project_Plan.docx: the step-by-step plan (steps 1-37)
 ├── references/       README.md lists the papers; papers/ holds the PDFs, never committed
-└── report/  ==submodule==>  Overleaf project: progress report, final report, slides
+└── report/           LaTeX: progress report, final report, slides (plain folder)
 ```
 
-`report/` is a **submodule**: a complete git repository inside this one, and it *is* the Overleaf
-project. A push from `report/` lands on Overleaf, and an edit on the Overleaf website arrives here
-with a pull. This repository records only which commit of the report belongs with the code (a
-*pin*). Until the Overleaf project exists, `report/` is absent (README, *Adding the report*).
+`report/` is a plain folder in this repository; **the copy here is the master copy** of the
+report. Overleaf has no git link (the account has no Overleaf git access): to edit or compile there,
+the user uploads a zip of `report/` (README, *The report and Overleaf*). Figures are read straight
+from `results/` (`\graphicspath{{../results/}}`), so the zip carries a copy of them. If the user
+edits on Overleaf, they download the project and drop the changed `.tex` files back into `report/`;
+show them the diff before committing, and never overwrite their Overleaf edits silently.
 
 ## Every session: sync
 
-Run `./sync.sh` at the start of every session. It pulls this repository and the report, and if the
-report moved on Overleaf it commits and pushes the new pin. If it stops on a conflict, show the
-user git's message and resolve it with them.
+Run `./sync.sh` at the start of every session. It pulls this repository from GitHub (stashing any
+unfinished edits around the pull). If it stops on a conflict, show the user git's message and
+resolve it with them.
 
 ## What the project must deliver
 
@@ -88,11 +90,11 @@ final presentation, **28/01/2027**; final report (8-12 pages) and repository lin
 2. **Show the user the diff and wait for their OK.** Never commit or push without it.
 3. Commit with a message that says what changed and which plan step it serves
    (`R2: complex-step gradient check (step 10)`), then `git push`.
-4. Report text: commit and push inside `report/` (this lands on Overleaf), then pin it here:
-   `git add report && git commit -m "report: <what>" && git push`.
+4. The report is committed like code (`report: progress report, results section`). LaTeX build
+   output stays out of git.
 
-Never force-push, rewrite published history, or delete files you did not create. Overleaf keeps
-one branch and refuses force-pushes: pull before you push.
+Never force-push, rewrite published history, or delete files you did not create. Pull before you
+push.
 
 ## Never
 

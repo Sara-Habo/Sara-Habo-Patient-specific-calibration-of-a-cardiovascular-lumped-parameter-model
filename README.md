@@ -15,8 +15,8 @@ closed-loop circulation. **AI agents: read [`CLAUDE.md`](CLAUDE.md) first.**
 | `results/` | The figures and tables those scripts write |
 | `docs/Topic3_Project_Plan.docx` | The plan: every requirement, in order |
 | `references/` | The list of papers; the PDFs go in `references/papers/` and are **git-ignored** |
-| `report/` | Submodule: the Overleaf project with the reports and slides |
-| `sync.sh` | Pulls the code and the report and pins the report. Run it every session |
+| `report/` | LaTeX sources of the progress report, final report and slides |
+| `sync.sh` | Pulls the latest version from GitHub. Run it every session |
 
 ## One-time setup
 
@@ -35,7 +35,7 @@ closed-loop circulation. **AI agents: read [`CLAUDE.md`](CLAUDE.md) first.**
 
    Git asks for your GitHub username and a password: paste the token (nothing appears while you
    paste). Git keeps it in `~/.git-credentials`, readable only by you, and never asks again, so
-   Claude Code can push from then on.
+   Claude Code can push from then on (after you approve each diff).
 4. **Python environment:**
 
    ```sh
@@ -46,28 +46,23 @@ closed-loop circulation. **AI agents: read [`CLAUDE.md`](CLAUDE.md) first.**
 5. **Papers:** put the project statement and the papers into `references/papers/` under the
    names in `references/README.md`.
 
-## Adding the report (Overleaf)
+## The report and Overleaf
 
-Create a blank project on Overleaf, copy its git URL (Menu → Integrations → Git), then:
+The report lives in `report/` and is versioned with the code; this copy is the master copy.
+Figures come straight from `results/` (`\graphicspath{{../results/}}`).
 
-```sh
-git submodule add https://git@git.overleaf.com/<id> report
-git commit -m "report: Overleaf project as a submodule" && git push
-```
-
-The first time, git asks for the Overleaf password: paste an Overleaf git token (Account
-Settings → Git integration → *Generate token*). **Overleaf's git limits:** one branch; no
-force-push; no submodules, symlinks or LFS inside the project.
+To compile or edit on Overleaf: zip `report/` together with the figures it uses, then on
+Overleaf *New Project → Upload Project*. If you edit there, download the project (*Menu →
+Download → Source*) and copy the changed `.tex` files back into `report/` before the next commit,
+so the two copies do not drift apart.
 
 ## Working
 
 ```sh
-./sync.sh                         # every session: pull the code and the report, pin the report
+./sync.sh                         # every session: pull the latest version
 pytest                            # must pass before every commit
 python -m experiments.<name>      # regenerate a figure or table into results/
 git add -A && git commit -m "R2: ..." && git push
-cd report && git add -A && git commit -m "Progress report: ..." && git push   # lands on Overleaf
-cd .. && git add report && git commit -m "report: ..." && git push           # pin it here
 ```
 
 ## Reproducing the results
