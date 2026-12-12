@@ -152,7 +152,10 @@ where $N_d$ is the number of indices $d_j$ and $y_j(x)$ the model's value of ind
 \label{eq:standard}
 \end{equation}
 where $x_k^{lb,ub} = \ln(\theta_k^{lb,ub}/\theta_k^{\mathrm{ref}})$ come from the physiological
-ranges of Table~\ref{tab:bounds}. \textit{Classification:} small ($n = 3$--$6$), smooth, nonconvex
+ranges of Table~\ref{tab:bounds}. Reference values are close to~\cite[Table~1]{tonini2025} ($R$ as the sum
+of the systemic resistances, $E_{\max} = EB + EA$) and~\cite{westerhof2009} for $Z_c$; bounds span
+$\times\tfrac13$ to $\times2.5$ the reference, comparable to the $\times\tfrac13$--$\times\tfrac53$
+of~\cite[App.~A]{tonini2025}. \textit{Classification:} small ($n = 3$--$6$), smooth, nonconvex
 nonlinear least squares with $2n$ bound constraints and no other constraints. Since synthetic
 patients lie inside the box, the optimum is expected to be interior, so the problem is
 effectively unconstrained in $x$.
@@ -170,7 +173,7 @@ $C$ & \si{mL/mmHg} & 1.5 & 0.5 & 3.0\\
 $Z_c$ & \si{mmHg.s/mL} & 0.06 & 0.02 & 0.15\\
 $E_{\max}$ (B) & \si{mmHg/mL} & 2.5 & 1.0 & 5.0\\
 $E_{\min}$ (B) & \si{mmHg/mL} & 0.07 & 0.03 & 0.15\\
-$C_v$ (B) & \si{mL/mmHg} & 20 & 10 & 40\\
+$C_v$ (B) & \si{mL/mmHg} & 75 & 37.5 & 150\\
 \bottomrule
 \end{tabular}
 \end{table}
