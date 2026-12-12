@@ -11,6 +11,8 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
+\DeclareMathOperator{\atan}{atan}
+
 \begin{document}
 
 \title{Patient-Specific Calibration of a Cardiovascular\\Lumped-Parameter Model: Project Proposal}
@@ -23,74 +25,142 @@ sara.habo@eng.cu.edu.eg}}
 
 \begin{abstract}
 Lumped-parameter (0D) circulation models become patient-specific only after their parameters are
-calibrated to measurements. Following Tonini \textit{et al.}~\cite{tonini2025}, this project poses
-calibration as a bound-constrained nonlinear least-squares problem and solves it with the
-gradient-based methods of Chapters~4 and~5 of~\cite{martins2022}. At student scale, the model is a
-three-element Windkessel fitted to a synthetic noisy aortic pressure waveform, extended to a
-closed-loop left-heart circulation. The study compares steepest descent, BFGS, L-BFGS-B and
-trust-region methods, verifies optimality, and relates flat directions of the Hessian to parameters
-the data cannot identify.
+calibrated to measurements. Following Tonini \textit{et al.}~\cite{tonini2025}, we pose
+calibration as bound-constrained nonlinear least squares, fit a three-element Windkessel (then a
+closed-loop left heart) to a synthetic noisy aortic pressure, compare steepest descent, BFGS,
+L-BFGS-B and trust-region methods~\cite{martins2022}, verify optimality, and relate flat Hessian
+directions to unidentifiable parameters.
 \end{abstract}
 
 \section{Introduction}
-Calibrating a 0D cardiovascular model means finding the resistances, compliances and elastances
-for which the simulated pressures and volumes match a patient's measurements. Tonini
-\textit{et al.}~\cite{tonini2025} calibrate a 32-parameter closed-loop model by minimizing a relative
-mean-squared error with L-BFGS-B and with a correlation-matrix gradient surrogate, and Thiel
-\textit{et al.}~\cite{thiel2025} show that such deterministic calibration suffers from parameter
-non-identifiability. This project builds the scaled-down model proposed in the course statement
-(Topic~3), with emphasis on the formulation, the choice and tuning of algorithms, the verification
-of the optimum, and its physiological meaning.
+Calibration finds the resistances, compliances and elastances for which a 0D model matches a
+patient's measurements. Tonini \textit{et al.}~\cite{tonini2025} calibrate a 32-parameter
+closed-loop model with L-BFGS-B; Thiel \textit{et al.}~\cite{thiel2025} show such calibration
+suffers from non-identifiability. We use the course's scaled-down model (Topic~3) and units of
+\si{mmHg}, \si{mL}, \si{s}.
 
 \section{Materials and Methods}
 
 \subsection{Model}
-\textit{Stage A: three-element Windkessel}~\cite{westerhof2009}. A prescribed aortic inflow $Q(t)$
-(\si{mL/s}) drives a compliance $C$ (\si{mL/mmHg}) that drains through a peripheral resistance $R$
-(\si{mmHg.s/mL}), in series with a characteristic impedance $Z_c$ (\si{mmHg.s/mL}):
+\textit{Stage A: three-element Windkessel}~\cite{westerhof2009}:
 \begin{equation}
-C\,\dot P_c = Q(t) - \frac{P_c}{R}, \qquad P_{ao}(t) = P_c(t) + Z_c\,Q(t).
+C\,\dot P_c = Q(t) - \frac{P_c}{R}, \qquad P_{ao}(t) = P_c(t) + Z_c\,Q(t),
 \label{eq:wk3}
 \end{equation}
-$Q(t)$ is a half-sine during systole (stroke volume \SI{70}{mL}, heart rate \SI{75}{bpm}) and zero in
-diastole. The model is integrated with our own fixed-step Runge--Kutta scheme over 10--25 beats
-until the cycle-to-cycle change is negligible (cf.~\cite[Eq.~23]{tonini2025}); only the last beat is
-compared with data. Design parameters: $\theta_A = (R, C, Z_c)$.
+where $t$ is time (\si{s}), $Q$ the aortic inflow (\si{mL/s}), $P_c$ the pressure across the
+arterial compliance $C$ (\si{mL/mmHg}), $R$ the peripheral resistance and $Z_c$ the characteristic
+impedance of the proximal aorta (both \si{mmHg.s/mL}), and $P_{ao}$ the aortic pressure
+(\si{mmHg}) compared with the data. The inflow is prescribed as a half-sine during ejection,
+\begin{equation}
+Q(t) = \begin{cases} Q_{\max}\sin(\pi\tau/T_s), & 0 \le \tau < T_s\\ 0, & \text{otherwise}\end{cases}
+\label{eq:inflow}
+\end{equation}
+with time in the beat $\tau = \operatorname{mod}(t, T_{HB})$, beat period $T_{HB} = 60/\mathrm{HR}$ (\si{s}), heart rate $\mathrm{HR} = \SI{75}{bpm}$,
+ejection time $T_s = \SI{0.3}{s}$ and peak flow $Q_{\max} = \pi\,\mathrm{SV}/(2T_s)$ (\si{mL/s}),
+so that each beat ejects the stroke volume $\mathrm{SV} = \SI{70}{mL}$. The model is integrated with
+our own fixed-step Runge--Kutta (RK4) scheme, step $\Delta t$ (\si{s}), until the periodicity
+error~\cite[Eqs.~23--24]{tonini2025}
+\begin{equation}
+\varepsilon = \max_{i}\frac{\lVert z_i(t) - z_i(t - T_{HB})\rVert_\infty}{\lVert z_i(t)\rVert_\infty}
+< 10^{-4},
+\label{eq:periodic}
+\end{equation}
+where $z_i$ is the $i$-th state and the norms are taken over the last beat (Tonini \textit{et al.}\
+also add the norm of $\dot z_i$); only the last beat is compared with data. Design parameters:
+$\theta_A = (R, C, Z_c)$.
 
-\textit{Stage B: closed-loop left heart.} A left ventricle with time-varying elastance,
-$P_{lv} = E(t)\,(V_{lv} - V_0)$ with $E(t) = E_{\min} + (E_{\max} - E_{\min})\,e(t)$ and the cosine
-activation $e(t)$ of~\cite[Eqs.~8--10]{tonini2025}, ejects through a smooth aortic valve into the
-Windkessel of~\eqref{eq:wk3}; the arteries drain into a venous compliance $C_v$ that refills the
-ventricle through a smooth mitral valve. Valve flows use the smooth arctangent resistance law
-of~\cite[Eqs.~6--7]{tonini2025}, so the right-hand side stays differentiable. Total blood volume is
-conserved. Design parameters: $\theta_B = (E_{\max}, E_{\min}, R, C, Z_c, C_v)$; $V_0$, the valve
-resistances, the timings and the heart rate are fixed.
+\textit{Stage B: closed-loop left heart.} The left-ventricular (LV) pressure is
+$P_{lv} = E(t)\,(V_{lv} - V_0)$ (\si{mmHg}), with time-varying elastance~\cite[Eqs.~8--10]{tonini2025}
+\begin{gather}
+E(t) = E_{\min} + (E_{\max} - E_{\min})\,e(t),
+\label{eq:elastance}\\
+e(t) = \begin{cases}
+\tfrac12\bigl[1 - \cos(\pi\tau_C/T_C)\bigr], & \tau_C < T_C\\
+\tfrac12\bigl[1 + \cos(\pi\tau_R/T_R)\bigr], & \tau_R < T_R\\
+0, & \text{else}
+\end{cases}
+\label{eq:activation}
+\end{gather}
+where $V_{lv}$ is the LV volume and $V_0$ its unloaded volume (\si{mL}); $E_{\min}$ the passive
+and $E_{\max}$ the peak systolic elastance (\si{mmHg/mL}), i.e.\ Tonini's $EB = E_{\min}$,
+$EA = E_{\max} - E_{\min}$; $e \in [0,1]$ the activation; $\tau_C = \operatorname{mod}(t - t_C, T_{HB})$
+and $\tau_R = \operatorname{mod}(t - t_R, T_{HB})$ the times since contraction starts at $t_C = 0$
+and relaxation at $t_R = T_C$; $T_C = 0.265\,T_{HB}$ and $T_R = 0.4\,T_{HB}$ the contraction and
+relaxation durations (\si{s})~\cite[Table~1]{tonini2025}. A valve passes the flow
+$Q_v(\Delta p) = \Delta p/R_v(\Delta p)$ with the smooth resistance~\cite[Eqs.~6--7]{tonini2025}
+\begin{equation}
+R_v(\Delta p) = \sqrt{R_{\min}R_{\max}}\Bigl(\frac{R_{\max}}{R_{\min}}\Bigr)^{\atan(-100\pi\Delta p)/\pi},
+\label{eq:valve}
+\end{equation}
+where $\Delta p$ is the upstream minus downstream pressure (\si{mmHg}) and $R_v$ goes from
+$R_{\min} = 0.0063$ (open, $\Delta p \to +\infty$) to $R_{\max} = 94168$ (closed,
+$\Delta p \to -\infty$) \si{mmHg.s/mL}~\cite[Table~1]{tonini2025}. The loop is
+\begin{equation}
+\begin{aligned}
+\dot V_{lv} &= Q_{mv} - Q_{av}, & C\,\dot P_c &= Q_{av} - Q_p,\\
+C_v\,\dot P_v &= Q_p - Q_{mv}, & Q_p &= (P_c - P_v)/R,
+\end{aligned}
+\label{eq:loop}
+\end{equation}
+with peripheral flow $Q_p$, mitral flow $Q_{mv} = Q_v(P_v - P_{lv})$, aortic flow
+$Q_{av} = (P_{lv} - P_c)/\bigl(R_v(P_{lv} - P_c) + Z_c\bigr)$ through the valve and $Z_c$ in series,
+$P_{ao} = P_c + Z_c Q_{av}$, venous pressure $P_v$ (\si{mmHg}) and venous compliance $C_v$
+(\si{mL/mmHg}). The blood volume $V_{lv} + C P_c + C_v P_v$ is conserved. End-diastolic and
+end-systolic volumes are $\mathrm{EDV} = \max V_{lv}$ and $\mathrm{ESV} = \min V_{lv}$ over the
+last beat. Design parameters: $\theta_B = (E_{\max}, E_{\min}, R, C, Z_c, C_v)$; $V_0$, $R_{\min}$,
+$R_{\max}$, the timings and HR are fixed.
 
 \subsection{Data}
-No clinical data are used. Synthetic patients are generated by drawing true parameters $\theta^*$
-inside the bounds (fixed seed), simulating, and adding Gaussian noise: $\sigma = \SI{2}{mmHg}$ on
-waveform samples, and 4--5\% on clinical indices as in~\cite[Table~3]{tonini2025}. Measurements:
-$N \approx 100$ samples of $P_{ao}$ over one beat (Stage~A), plus end-diastolic and end-systolic
-volumes (Stage~B). A sparse variant keeps only systolic, diastolic and mean pressure.
+No clinical data are used. A synthetic patient has true parameters $\theta^*$ (random in the
+bounds, fixed seed) and measurements
+\begin{equation}
+\tilde P_i = P_{ao}(t_i;\theta^*) + \sigma\xi_i, \qquad
+d_j = y_j(\theta^*)\,(1 + s_j\eta_j),
+\label{eq:data}
+\end{equation}
+where $t_i$, $i = 1,\dots,N \approx 100$, are sample times on the last beat; $\sigma = \SI{2}{mmHg}$
+the waveform noise; $y_j$ a clinical index (systolic, diastolic and mean pressure; EDV and ESV in
+Stage~B) with relative error $s_j = 4$--$5\%$~\cite[Table~3]{tonini2025}; and
+$\xi_i, \eta_j \sim \mathcal N(0,1)$ independent. A sparse variant keeps only the three
+pressure indices.
 
 \subsection{Optimization Problem}
 \textit{Design variables.} Normalized log-parameters $x_k = \ln(\theta_k/\theta_k^{\mathrm{ref}})$,
-$k = 1,\dots,n$ ($n = 3$ in Stage~A, $n = 6$ in Stage~B). The log map keeps parameters positive,
-makes relative changes uniform, and brings every variable to order one.
+i.e.\ $\theta_k = \theta_k^{\mathrm{ref}}e^{x_k}$, $k = 1,\dots,n$ ($n = 3$ in Stage~A, $6$ in
+Stage~B), with reference values $\theta_k^{\mathrm{ref}}$ in Table~\ref{tab:bounds}. The log map
+keeps parameters positive, makes relative changes uniform and brings every $x_k$ to order one.
 
 \textit{Objective.} Weighted nonlinear least squares on the waveform,
 \begin{equation}
-f(x) = \frac{1}{2N}\sum_{i=1}^{N}\left(\frac{P_{ao}(t_i;x) - \tilde P_i}{\sigma}\right)^{2}
-+ \frac{\lambda}{2}\,\lVert x - x_0\rVert^{2},
+f(x) = \frac12\sum_{i=1}^{N} r_i(x)^2 + \frac{\lambda}{2}\lVert x - x_0\rVert^2,
 \label{eq:obj}
 \end{equation}
-dimensionless and of order one; $\lambda \ge 0$ is an optional prior weight ($\lambda = 0$ by
-default). With clinical indices $d_j$ the misfit becomes the relative mean-squared error
-$\frac{1}{N_d}\sum_j \big((d_j - y_j(x))/d_j\big)^2$ of~\cite[Eq.~20]{tonini2025}.
+with scaled residuals $r_i(x) = \bigl(P_{ao}(t_i;x) - \tilde P_i\bigr)/(\sigma\sqrt N)$, so $f$ is
+dimensionless and $f \approx 1/2$ when the fit reaches the noise level; $\lambda \ge 0$ is an optional prior weight ($0$ by default) and $x_0$
+the prior mean. With clinical indices the misfit is the relative mean-squared
+error~\cite[Eq.~20]{tonini2025}
+\begin{equation}
+\mathrm{rMSE}(x) = \frac{1}{N_d}\sum_{j=1}^{N_d}\Bigl(\frac{d_j - y_j(x)}{d_j}\Bigr)^2,
+\label{eq:rmse}
+\end{equation}
+where $N_d$ is the number of indices $d_j$ and $y_j(x)$ the model's value of index~$j$.
 
-\textit{Bounds.} $\ln(\theta_k^{\mathrm{lb}}/\theta_k^{\mathrm{ref}}) \le x_k \le
-\ln(\theta_k^{\mathrm{ub}}/\theta_k^{\mathrm{ref}})$, with physiological ranges
-(Table~\ref{tab:bounds}) to be refined against~\cite{tonini2025,westerhof2009}.
+\textit{Standard form:}
+\begin{equation}
+\begin{aligned}
+\min_{x \in \mathbb R^n}\ & f(x) \quad \text{s.t.}\quad x^{lb} \le x \le x^{ub},\\
+& g_{1,2}(x) = \pm\bigl(\bar P_{ao}(x) - \bar P_{\mathrm{meas}}\bigr) - \delta \le 0,
+\end{aligned}
+\label{eq:standard}
+\end{equation}
+where $x_k^{lb,ub} = \ln(\theta_k^{lb,ub}/\theta_k^{\mathrm{ref}})$ come from the physiological
+ranges of Table~\ref{tab:bounds}; $\bar P_{ao}(x) = T_{HB}^{-1}\int P_{ao}\,dt$ (last beat) and
+$\bar P_{\mathrm{meas}}$ are the model and measured mean pressures and $\delta = \SI{2}{mmHg}$ the
+tolerance. The constraint $g$ is optional. In Stage~A,
+$\bar P_{ao} = (R + Z_c)\,\bar Q$ with mean flow $\bar Q = \mathrm{SV}/T_{HB}$, nonlinear in $x$.
+Its multiplier $\mu$ (\si{mmHg^{-1}}) is the decrease of $f$ per \si{mmHg} of relaxed tolerance.
+\textit{Classification:} small ($n = 3$--$6$), smooth, nonconvex nonlinear least squares with $2n$
+bounds and up to two nonlinear inequalities.
 
 \begin{table}[!t]
 \centering
@@ -110,65 +180,42 @@ $C_v$ (B) & \si{mL/mmHg} & 20 & 10 & 40\\
 \end{tabular}
 \end{table}
 
-\textit{Constraint (optional).} Mean-pressure consistency, $\lvert \bar P_{ao}(x) - \bar P_{\mathrm{meas}}\rvert
-\le \delta$ with $\delta = \SI{2}{mmHg}$, written as two smooth inequalities. In Stage~A,
-$\bar P_{ao} = (R + Z_c)\,\bar Q$ at the periodic state, which is nonlinear in $x$; its multiplier
-gives the misfit reduction per \si{mmHg} of relaxed tolerance.
-
-\textit{Classification.} Small ($n = 3$--$6$), smooth, nonconvex nonlinear least squares with $2n$
-bound constraints and up to two nonlinear inequalities.
-
 \subsection{Derivatives}
-Gradients by two independent means: reverse-mode automatic differentiation (JAX) through the
-integrator, as in~\cite{tonini2025}, and forward sensitivity equations derived
-from~\eqref{eq:wk3}. Both are checked against forward and central finite differences and the
-complex step; the residual Jacobian $J$ is kept for Gauss--Newton steps and identifiability.
+The gradient is $\nabla f = J^{\top} r + \lambda(x - x_0)$ with residual Jacobian
+$J_{ik} = \partial r_i/\partial x_k$, computed two independent ways. (i)~Reverse-mode automatic
+differentiation (JAX) through the integrator, as in~\cite{tonini2025}. (ii)~Forward sensitivities
+$S_k = \partial P_c/\partial x_k$, obtained by differentiating~\eqref{eq:wk3}:
+\begin{equation}
+\dot S_R = \frac{P_c - S_R}{RC}, \quad \dot S_C = -\frac{S_C}{RC} - \dot P_c, \quad
+S_k(0) = 0,
+\label{eq:sens}
+\end{equation}
+with $\partial P_{ao}/\partial x_R = S_R$, $\partial P_{ao}/\partial x_C = S_C$ and
+$\partial P_{ao}/\partial x_{Z} = Z_c Q$. Both are checked against forward
+$[f(x + he_k) - f(x)]/h$ and central $[f(x + he_k) - f(x - he_k)]/(2h)$ differences and the
+complex step $\operatorname{Im} f(x + \mathrm{i}he_k)/h$, where $e_k$ is the $k$-th unit vector
+and $h$ the step size.
 
 \subsection{Planned Algorithms}
-Table~\ref{tab:alg} lists the methods (Chapters~4--5 of~\cite{martins2022}). Our own methods run
-on~\eqref{eq:obj} in the unconstrained log form; bounds and the constraint are handled by the SciPy
-solvers~\cite{virtanen2020}.
-
-\begin{table}[!t]
-\centering
-\caption{Planned algorithms (PR: Polak--Ribi\`ere; LM: Levenberg--Marquardt)}
-\label{tab:alg}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Method & Globalization & Code\\
-\midrule
-Steepest descent & strong Wolfe & own\\
-Nonlinear CG (PR) & strong Wolfe & own\\
-BFGS & strong Wolfe & own\\
-Gauss--Newton / LM & trust region & own\\
-L-BFGS-B & line search, bounds & SciPy\\
-BFGS & line search & SciPy\\
-\texttt{least\_squares} (TRF) & trust region, bounds & SciPy\\
-\texttt{trust-constr}, SLSQP & constrained & SciPy\\
-\bottomrule
-\end{tabular}
-\end{table}
+Own code~\cite[Chs.~4--5]{martins2022}, on~\eqref{eq:obj} without bounds: steepest descent,
+Polak--Ribi\`ere CG and BFGS (strong-Wolfe line search), Gauss--Newton/Levenberg--Marquardt (trust
+region). SciPy~\cite{virtanen2020}: L-BFGS-B, BFGS, \texttt{least\_squares} TRF (bounds), and
+\texttt{trust-constr} and SLSQP for $g$.
 
 \section{Planned Evaluation}
-\begin{itemize}
-\item \textit{Comparison:} iterations, function and gradient evaluations, time and parameter error
-from identical starts; a calibration succeeds if the output rRMSE is below 0.1~\cite[Eq.~25]{tonini2025}.
-\item \textit{Optimality:} gradient norm or KKT residuals, active bounds, multipliers with units,
-reduced-Hessian eigenvalues.
-\item \textit{Identifiability:} eigenvalues and eigenvectors of $J^{\top}J$ and the Hessian, and the
-effect of log-scaling on conditioning.
-\item \textit{Robustness:} 20 random starts, scaling and tolerance studies, convergence histories,
-and the spread of the optimum under more noise and fewer measurements.
-\item \textit{Interpretation:} plausibility of the recovered parameters, sensitivity of the optimum
-to a fixed parameter (e.g.\ heart rate), and limitations.
-\end{itemize}
+\textit{Comparison:} iterations, function and gradient evaluations, time and parameter error from
+identical starts; success if $\mathrm{rRMSE} = \sqrt{\mathrm{rMSE}} <
+0.1$~\cite[Eq.~25]{tonini2025}. \textit{Optimality:} gradient norm or KKT residuals, active set,
+multipliers with units, reduced-Hessian eigenvalues. \textit{Identifiability:} a small eigenvalue
+$\nu_k$ of $J^{\top}J$ marks a flat direction (eigenvector $v_k$); effect of log-scaling.
+\textit{Robustness:} 20 starts, scaling and tolerance studies, histories, more noise, fewer data.
+\textit{Interpretation:} plausibility, sensitivity to a fixed parameter (e.g.\ HR), limitations.
 
 \section{Conclusion}
-\textit{Division of work:} this is a one-person project; the author carries out all modeling,
-implementation, experiments and writing. \textit{Schedule:} Stage~A model, verified gradients and
-first runs by the progress report (16/12/2026); own algorithms, comparison and Stage~B by
-presentation~2 (21/01/2027); optimality, robustness and interpretation by the final presentation
-(28/01/2027) and report (30/01/2027). Code: \url{https://github.com/Sara-Habo/Sara-Habo-Patient-specific-calibration-of-a-cardiovascular-lumped-parameter-model}.
+\textit{Division of work:} one-person project; the author does all modeling, code, experiments
+and writing. \textit{Schedule:} Stage~A and verified gradients by 16/12/2026 (progress report);
+own algorithms, comparison and Stage~B by 21/01/2027; optimality, robustness and interpretation by
+28/01/2027 (final presentation) and 30/01/2027 (report). Code: \url{https://github.com/Sara-Habo/Sara-Habo-Patient-specific-calibration-of-a-cardiovascular-lumped-parameter-model}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
