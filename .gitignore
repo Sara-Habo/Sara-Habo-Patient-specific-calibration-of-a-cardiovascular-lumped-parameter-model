@@ -29,3 +29,7 @@ report/**/build/
 
 # editor settings
 .vscode/
+
+# PDFs built next to main.tex (VS Code) and refs.bib copies for Overleaf; master is report/refs.bib
+report/*/main.pdf
+report/*/refs.bib
