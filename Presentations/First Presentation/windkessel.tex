@@ -1,0 +1,29 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{circuitikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{circuitikz}[american, scale=1, transform shape]
+  % input flow arrow
+  \draw[-{Stealth[length=3mm]}, thick] (-2.2,0) -- (-0.4,0) node[midway, above] {$Q(t)$};
+  % aortic node and characteristic impedance
+  \draw (0,0) node[ocirc]{} node[above=3pt] {$P_{ao}$}
+        to[R=$Z_c$] (3.5,0) node[ocirc]{} node[above=3pt] {$P_c$};
+  % top rail
+  \draw (3.5,0) -- (6.5,0);
+  % resistive branch (R) with flow Q_R
+  \draw (3.5,0) to[R=$R$, i>_=$Q_R$] (3.5,-3.5);
+  % compliance branch (C) with flow Q_C
+  \draw (6.5,0) to[C=$C$, i>_=$Q_C$] (6.5,-3.5);
+  % bottom rail and venous pressure
+  \draw (3.5,-3.5) -- (6.5,-3.5);
+  \draw (5,-3.5) node[circ]{} -- (5,-4.1) node[ground]{};
+  \draw (5,-3.5) node[above=3pt] {};
+  \node[right=4pt] at (5,-4.3) {$P_{venous}=0\ \mathrm{mmHg}$};
+  % pressure across compliance
+  \draw[<->, dashed] (7.4,0) -- (7.4,-3.5) node[midway, right] {$P_c$};
+  % KCL note
+  \node[align=left, anchor=north west] at (-2.2,-5.4)
+    {$Q(t)$: aortic flow \quad $P_{ao}$: aortic pressure\\
+     $P_c$: pressure across the arterial compliance $C$};
+\end{circuitikz}
+\end{document}
